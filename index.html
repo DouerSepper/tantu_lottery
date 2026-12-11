@@ -1052,6 +1052,7 @@
     </main>
 
   </div>
+  <audio id="spinStartSound" src="assets/sounds/winner-ping.mp3" preload="auto"></audio>
   <div class="toast" id="toast" role="status"></div>
   <div class="winner-reveal" id="winnerReveal" role="dialog" aria-modal="true" aria-labelledby="winnerRevealName" hidden>
     <div class="winner-reveal-card">
@@ -1574,6 +1575,13 @@
       winnerName.classList.remove("winner-placeholder");
     }
 
+    function playSpinStartSound() {
+      const sound = getElement("spinStartSound");
+      sound.currentTime = 0;
+      sound.volume = 0.45;
+      sound.play().catch(() => {});
+    }
+
     function showWinnerReveal(person) {
       winnerRevealReturnFocus = document.activeElement;
       const revealName = getElement("winnerRevealName");
@@ -1681,6 +1689,8 @@
         showToast("本轮人员已全部抽完，请重置后再抽");
         return;
       }
+
+      playSpinStartSound();
 
       // 本轮固定扇区顺序；随机尾程让自动停止位置保持变化，不需要洗牌。
       wheelPoolSnapshot = pool.slice();
