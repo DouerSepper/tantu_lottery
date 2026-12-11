@@ -5,7 +5,7 @@
 ## 快速开始
 
 1. 双击打开 index.html。
-2. 首次打开时点击转盘下方“请先导入配置”，选择项目中的 lottery.json；导入后可用右上角“导入配置”重新导入。
+2. 首次打开时点击转盘下方“请先导入配置”，选择项目中的脱敏演示文件 lottery.json；本机如有 lottery.local.json，也可以选择它导入实际名单。
 3. 导入后即可抽奖。无需启动 HTTP 服务，也不需要 BAT 文件。
 
 页面不内置人员名单或默认抽奖配置；每次重新打开页面后都需要手动导入配置。
@@ -15,7 +15,7 @@
 
 项目发布到 GitHub Pages 后，可通过 <https://douersepper.github.io/tantu_lottery/> 在线打开。向 `main` 分支推送 `index.html` 或部署工作流后，会自动更新网页。
 
-在线页面仍需手动导入 JSON 配置。仓库和网页是公开的；为保护名单中的实际姓名，`lottery.json` 保留在本机，不提交到仓库，Pages 部署也只发布 `index.html`。使用在线页面时，在文件选择器中选择你本机保存的配置文件。
+在线页面仍需手动导入 JSON 配置。仓库中的 `lottery.json` 只包含脱敏演示人员，可以公开下载；Pages 部署仍只发布 `index.html`。本机实际配置保存在被 Git 忽略的 `lottery.local.json`，使用在线页面时可在文件选择器中选它。
 
 ## 配置文件
 
@@ -41,7 +41,7 @@
 | maximumSpinDurationSeconds | 本次转动时长的上限；需大于或等于下限，且不超过 60 秒。应用会在区间内随机选择时长。 |
 | removeWinnerAfterDraw | 布尔值。为 true 时，中奖者不再参加本轮后续抽奖；为 false 时仍可再次中奖。 |
 
-本机的 lottery.json 是可直接导入的当前配置。修改人员或参数时，编辑该文件后重新导入即可；此文件不会随公开网页或仓库发布。
+仓库中的 lottery.json 是脱敏演示配置。本机实际配置保存在 lottery.local.json；修改人员或参数后重新导入即可，该文件不会提交到仓库。
 
 ## 抽奖操作
 
@@ -63,7 +63,8 @@
 - index.html：页面、样式和抽奖逻辑，均以内联 CSS/JavaScript 实现。
 - assets/sounds/winner-ping.mp3：抽奖启动音效，来自 Freesound 音效 #562196，CC0 许可。
 - assets/sounds/celebration-cheer.mp3：恭喜页欢呼音效，来自 Freesound 音效 #333405，CC0 许可。
-- lottery.json：当前名单和抽奖参数。
+- lottery.json：公开的脱敏演示名单和抽奖参数。
+- lottery.local.json：可选的本机实际配置，已加入 Git 忽略规则。
 - README.md：使用与配置说明。
 - AGENTS.md：本项目后续代码修改的约定。
 

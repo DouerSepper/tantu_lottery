@@ -3,12 +3,13 @@
 ## 项目概况
 
 - 这是一个无需构建步骤和第三方依赖的静态抽奖页面。
-- 应用界面、CSS 和 JavaScript 都在 index.html；当前名单和抽奖设置在 lottery.json。
+- 应用界面、CSS 和 JavaScript 都在 index.html；仓库中的 lottery.json 是脱敏演示配置，本机实际名单可保存在 lottery.local.json。
 - 用户手动导入合并后的 JSON。保持双击打开 index.html 后可通过文件选择器导入的流程；不要重新引入名单自动抓取、独立 people.json、HTTP 服务要求或 BAT 启动器。
 
 ## 数据约定
 
-- 配置文件包含 people 数组和 spin 对象；修改格式时同步更新 lottery.json 示例与 README.md。
+- 配置文件包含 people 数组和 spin 对象；修改格式时同步更新公开的脱敏 lottery.json 示例与 README.md。
+- lottery.local.json 是可选的本机实际配置并由 .gitignore 排除；不得把本机实际姓名、ID 或其他人员信息复制到公开 lottery.json。
 - 每个人员记录必须有唯一且非空的 id、非空的 name。
 - spin.minimumSpinDurationSeconds 为 3–60 秒；maximumSpinDurationSeconds 需不小于最小值且不大于 60 秒；removeWinnerAfterDraw 必须是布尔值。
 - 页面内名单增删只修改当前页面内存，不写回 JSON、不保存到 localStorage；每次重新导入都以所选文件名单为准。中奖记录和本轮已抽状态只保存在当前页面会话中。
