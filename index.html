@@ -1052,7 +1052,8 @@
     </main>
 
   </div>
-  <audio id="spinStartSound" src="assets/sounds/winner-ping.mp3" preload="auto"></audio>
+  <audio id="spinStartSound" src="assets/sounds/winner-ping.mp3" preload="auto" aria-hidden="true"></audio>
+  <audio id="celebrationSound" src="assets/sounds/celebration-cheer.mp3" preload="auto" aria-hidden="true"></audio>
   <div class="toast" id="toast" role="status"></div>
   <div class="winner-reveal" id="winnerReveal" role="dialog" aria-modal="true" aria-labelledby="winnerRevealName" hidden>
     <div class="winner-reveal-card">
@@ -1082,6 +1083,10 @@
     const MAXIMUM_ALLOWED_SPIN_DURATION_SECONDS = 60;
     const MAX_CHARGE_DURATION_MS = 2000;
     const CELEBRATION_REVEAL_DELAY_MS = 1000;
+    const MAX_POINTER_TICKS_PER_FRAME = 4;
+    const MAX_POINTER_TICK_FRAME_GAP_MS = 100;
+    const POINTER_TICK_DURATION_SECONDS = 0.024;
+    const POINTER_TICK_VOLUME = 0.12;
     const MINIMUM_SPIN_TURNS = 4;
     const ADDITIONAL_POWER_TURNS = 8;
     const SLOWDOWN_CURVE = 3;
@@ -1114,6 +1119,8 @@
     let wheelCenterPersonId = null;
     let wheelCenterMode = "brand";
     let toastTimer = null;
+    let spinAudioContext = null;
+    let pointerTickBuffer = null;
 
     // Cache stable HTML nodes; the generated list rows are replaced as a group.
     const elementCache = new Map();
@@ -1582,6 +1589,81 @@
       sound.play().catch(() => {});
     }
 
+    // 每次越过扇区边界时播放短促噪声脉冲，让咔哒声跟随转盘减速。
+    function activateSpinAudio() {
+      if (!spinAudioContext) {
+        const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) return;
+
+        try {
+          spinAudioContext = new AudioContextConstructor();
+          const frameCount = Math.ceil(spinAudioContext.sampleRate * POINTER_TICK_DURATION_SECONDS);
+          pointerTickBuffer = spinAudioContext.createBuffer(1, frameCount, spinAudioContext.sampleRate);
+          const samples = pointerTickBuffer.getChannelData(0);
+          for (let index = 0; index < samples.length; index += 1) {
+            const fade = 1 - index / samples.length;
+            samples[index] = (Math.random() * 2 - 1) * fade * fade;
+          }
+        } catch (_) {
+          spinAudioContext = null;
+          pointerTickBuffer = null;
+          return;
+        }
+      }
+
+      if (spinAudioContext.state !== "running") {
+        spinAudioContext.resume().catch(() => {});
+      }
+    }
+
+    function playPointerTick(when) {
+      if (!spinAudioContext || !pointerTickBuffer || spinAudioContext.state !== "running") return;
+
+      const source = spinAudioContext.createBufferSource();
+      const filter = spinAudioContext.createBiquadFilter();
+      const envelope = spinAudioContext.createGain();
+      source.buffer = pointerTickBuffer;
+      filter.type = "highpass";
+      filter.frequency.setValueAtTime(1400, when);
+      envelope.gain.setValueAtTime(POINTER_TICK_VOLUME, when);
+      envelope.gain.exponentialRampToValueAtTime(0.001, when + POINTER_TICK_DURATION_SECONDS);
+      source.connect(filter);
+      filter.connect(envelope);
+      envelope.connect(spinAudioContext.destination);
+      source.start(when);
+      source.stop(when + POINTER_TICK_DURATION_SECONDS);
+    }
+
+    function countPointerBoundaryCrossings(fromRotation, toRotation, poolSize) {
+      if (poolSize < 2 || toRotation <= fromRotation) return 0;
+
+      const segmentAngle = 360 / poolSize;
+      const boundaryOffset = 90 + segmentAngle / 2;
+      const previousBoundary = Math.floor((boundaryOffset - fromRotation) / segmentAngle);
+      const currentBoundary = Math.floor((boundaryOffset - toRotation) / segmentAngle);
+      return Math.abs(currentBoundary - previousBoundary);
+    }
+
+    function playPointerTicks(crossingCount, frameGapMs) {
+      if (!spinAudioContext || spinAudioContext.state !== "running" || frameGapMs > MAX_POINTER_TICK_FRAME_GAP_MS) return;
+
+      const tickCount = Math.min(crossingCount, MAX_POINTER_TICKS_PER_FRAME);
+      if (!tickCount) return;
+
+      const firstTickAt = spinAudioContext.currentTime;
+      const tickSpacing = Math.min(0.008, frameGapMs / 1000 / tickCount);
+      for (let index = 0; index < tickCount; index += 1) {
+        playPointerTick(firstTickAt + index * tickSpacing);
+      }
+    }
+
+    function playCelebrationSound() {
+      const sound = getElement("celebrationSound");
+      sound.currentTime = 0;
+      sound.volume = 0.38;
+      sound.play().catch(() => {});
+    }
+
     function showWinnerReveal(person) {
       winnerRevealReturnFocus = document.activeElement;
       const revealName = getElement("winnerRevealName");
@@ -1589,6 +1671,7 @@
       getElement("winnerRevealMeta").textContent = `恭喜成为本轮第 ${history.length} 位中奖者`;
       getElement("winnerReveal").hidden = false;
       document.body.classList.add("has-winner-reveal");
+      playCelebrationSound();
       revealName.focus({ preventScroll: true });
     }
 
@@ -1597,6 +1680,9 @@
       if (reveal.hidden) return;
       reveal.hidden = true;
       document.body.classList.remove("has-winner-reveal");
+      const celebrationSound = getElement("celebrationSound");
+      celebrationSound.pause();
+      celebrationSound.currentTime = 0;
       const returnFocus = winnerRevealReturnFocus;
       winnerRevealReturnFocus = null;
       if (returnFocus && returnFocus.isConnected && !returnFocus.disabled) returnFocus.focus();
@@ -1670,6 +1756,15 @@
 
       const progress = Math.min(1, Math.max(0, (now - spinState.startTime) / (spinState.duration * 1000)));
       currentRotation = spinState.startRotation + spinState.totalDistance * easedSpinProgress(progress);
+      const frameGapMs = now - spinState.lastTickFrameTime;
+      const crossingCount = countPointerBoundaryCrossings(
+        spinState.lastTickRotation,
+        currentRotation,
+        spinState.pool.length
+      );
+      playPointerTicks(crossingCount, frameGapMs);
+      spinState.lastTickRotation = currentRotation;
+      spinState.lastTickFrameTime = now;
       wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
       updateWheelCenter(spinState.pool);
       if (progress >= 1) {
@@ -1690,6 +1785,7 @@
         return;
       }
 
+      activateSpinAudio();
       playSpinStartSound();
 
       // 本轮固定扇区顺序；随机尾程让自动停止位置保持变化，不需要洗牌。
@@ -1708,7 +1804,9 @@
         startRotation,
         totalDistance,
         duration,
-        startTime
+        startTime,
+        lastTickRotation: startRotation,
+        lastTickFrameTime: startTime
       };
       isSpinning = true;
       hasSpinStarted = true;
