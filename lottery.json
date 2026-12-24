@@ -123,8 +123,8 @@
     }
   ],
   "spin": {
-    "minimumSpinDurationSeconds": 10,
-    "maximumSpinDurationSeconds": 16,
+    "minimumSpinDurationSeconds": 12,
+    "maximumSpinDurationSeconds": 24,
     "removeWinnerAfterDraw": true
   }
 }
