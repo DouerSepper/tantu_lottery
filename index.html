@@ -33,7 +33,7 @@
       --type-heading: 18px;
       --type-wheel: 36px;
       --type-wheel-brand: 24px;
-      --type-wheel-name: 24px;
+      --type-wheel-name: 36px;
       --type-wheel-segment: 30px;
       --type-spin-button: 20px;
       --type-result: 36px;
@@ -842,6 +842,7 @@
     @media (max-height:820px) {
       :root {
         --type-wheel-brand: 18px;
+        --type-wheel-name: 32px;
       }
     }
 
@@ -849,10 +850,15 @@
       :root {
         --type-wheel-brand: 18px;
         --type-wheel: 32px;
+        --type-wheel-name: 32px;
       }
     }
 
     @media (max-width:900px) {
+      :root {
+        --type-wheel-name: 28px;
+      }
+
       .workspace {
         grid-template-columns: minmax(0,1fr);
         grid-template-rows: auto;
@@ -883,6 +889,7 @@
       :root {
         --type-wheel-brand: 16px;
         --type-wheel: 28px;
+        --type-wheel-name: 24px;
         --type-display: 56px;
       }
 
@@ -970,10 +977,23 @@
       :root {
         --type-wheel-brand: 16px;
         --type-wheel: 24px;
+        --type-wheel-name: 24px;
       }
 
       .wheel-center {
         width: 40%;
+      }
+    }
+
+    @media (max-width:420px), (max-height:480px) {
+      :root {
+        --type-wheel-name: 18px;
+      }
+    }
+
+    @media (max-width:360px), (max-height:400px) {
+      :root {
+        --type-wheel-name: 16px;
       }
     }
   </style>
