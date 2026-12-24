@@ -34,7 +34,7 @@
       --type-wheel: 36px;
       --type-wheel-brand: 24px;
       --type-wheel-name: 24px;
-      --type-wheel-segment: 20px;
+      --type-wheel-segment: 30px;
       --type-spin-button: 20px;
       --type-result: 36px;
       --type-display: 72px;
@@ -1074,7 +1074,7 @@
       "--color-wheel-3",
       "--color-wheel-4"
     ].map(themeColor);
-    const WHEEL_LABEL_FONT_SIZE = Number.parseFloat(rootComputedStyle.getPropertyValue("--type-wheel-segment")) || 20;
+    const WHEEL_LABEL_BASE_FONT_SIZE = Number.parseFloat(rootComputedStyle.getPropertyValue("--type-wheel-segment")) || 30;
     const CONFETTI_COUNT = 100;
     const CONFETTI_DURATION_MS = Number.parseFloat(rootComputedStyle.getPropertyValue("--confetti-duration")) * 1000;
     const CONFETTI_STAGGER_MS = Number.parseFloat(rootComputedStyle.getPropertyValue("--confetti-stagger"));
@@ -1342,6 +1342,25 @@
       });
     }
 
+    function getWheelLabelFontSize(size) {
+      if (!people.length) return WHEEL_LABEL_BASE_FONT_SIZE;
+
+      const wheelRadius = size * .485;
+      const labelRadius = wheelRadius * .88;
+      const sectorAngle = Math.PI * 2 / people.length;
+      const sectorWidth = 2 * labelRadius * Math.sin(sectorAngle / 2);
+      const sectorFontLimit = people.length > 1 ? sectorWidth * .72 : WHEEL_LABEL_BASE_FONT_SIZE;
+      const radialTextSpace = labelRadius - size * .16 - size * .03;
+
+      wheelContext.font = `400 ${WHEEL_LABEL_BASE_FONT_SIZE}px ${CANVAS_FONT_FAMILY}`;
+      const widestName = people.reduce((width, person) => Math.max(width, wheelContext.measureText(person.name).width), 0);
+      const nameFontLimit = widestName > 0
+        ? WHEEL_LABEL_BASE_FONT_SIZE * radialTextSpace / widestName
+        : WHEEL_LABEL_BASE_FONT_SIZE;
+
+      return Math.min(WHEEL_LABEL_BASE_FONT_SIZE, sectorFontLimit, nameFontLimit);
+    }
+
     function drawWheel(pool) {
       const rect = wheelCanvas.getBoundingClientRect();
       const size = rect.width;
@@ -1377,7 +1396,7 @@
         const textColor = themeColor("--color-text");
         wheelContext.textAlign = "right";
         wheelContext.textBaseline = "middle";
-        wheelContext.font = `400 ${WHEEL_LABEL_FONT_SIZE}px ${CANVAS_FONT_FAMILY}`;
+        wheelContext.font = `400 ${getWheelLabelFontSize(size)}px ${CANVAS_FONT_FAMILY}`;
 
         for (let index = 0; index < pool.length; index += 1) {
           const person = pool[index];
@@ -1397,8 +1416,7 @@
           wheelContext.translate(center, center);
           wheelContext.rotate(middle);
           wheelContext.fillStyle = textColor;
-          const label = person.name.length > 5 ? person.name.slice(0, 5) : person.name;
-          wheelContext.fillText(label, radius * .88, 0, radius * .38);
+          wheelContext.fillText(person.name, radius * .88, 0);
           wheelContext.restore();
         }
 
