@@ -1362,8 +1362,8 @@
     }
 
     function drawWheel(pool) {
-      const rect = wheelCanvas.getBoundingClientRect();
-      const size = rect.width;
+      // The layout width stays stable while the canvas rotates; its bounding box does not.
+      const size = wheelCanvas.clientWidth;
       if (!size) return;
       const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2.5));
       const backingSize = Math.round(size * dpr);
