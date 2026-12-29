@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "type": "prizes",
   "people": [
     {
       "id": "first-airplane-05",

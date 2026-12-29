@@ -23,6 +23,7 @@
 
     {
       "version": 1,
+      "type": "people",
       "people": [
         { "id": "1", "name": "示例姓名" },
         { "id": "2", "name": "另一位示例人员" }
@@ -36,12 +37,15 @@
 
 | 字段 | 说明 |
 | --- | --- |
-| people | 参与名单数组。每人必须有唯一、非空的 id 和非空的 name。 |
+| type | `people` 显示人员文案；`prizes` 显示奖品文案。旧配置省略时按 `people` 处理。 |
+| people | 抽取条目数组。每项必须有唯一、非空的 id 和非空的 name。 |
 | minimumSpinDurationSeconds | 本次转动时长的下限，范围为 3–60 秒。 |
 | maximumSpinDurationSeconds | 本次转动时长的上限；需大于或等于下限，且不超过 60 秒。应用会在区间内随机选择时长。 |
-| removeWinnerAfterDraw | 布尔值。为 true 时，中奖者不再参加本轮后续抽奖；为 false 时仍可再次中奖。 |
+| removeWinnerAfterDraw | 布尔值。为 true 时，抽中的人员或奖品条目不再参加本轮后续抽奖；为 false 时仍可再次抽中。 |
 
 仓库中的 lottery.json 是脱敏演示配置。本机实际配置保存在 lottery.local.json；修改人员或参数后重新导入即可，该文件不会提交到仓库。
+
+奖品配置把每件奖品分别放在 `people` 数组中，每项使用独立 id；相同奖品名称可以重复。启用抽中后移出时，每次只移除抽中的那一项。
 
 ## 抽奖操作
 

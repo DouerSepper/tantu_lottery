@@ -1035,14 +1035,14 @@
               <div class="section-title" id="settingsTitle">抽奖设置</div>
             </div>
           </div>
-          <label class="option-line"><input type="checkbox" id="removeAfterDraw" disabled><span>抽中后移出本轮名单（避免重复中奖）</span></label>
+          <label class="option-line"><input type="checkbox" id="removeAfterDraw" disabled><span id="removeAfterDrawLabel">抽中后移出本轮名单（避免重复中奖）</span></label>
           <div class="pool-summary">
-            <span>剩余可抽人数</span>
+            <span id="poolLabel">剩余可抽人数</span>
             <strong id="poolCount">0 人</strong>
             <span id="drawnCount">已抽 0 人</span>
           </div>
           <div class="pool-summary" style="margin-top:10px;padding-top:10px">
-            <span>本次参与总人数</span>
+            <span id="totalLabel">本次参与总人数</span>
             <strong id="totalCount">0 人</strong>
           </div>
         </section>
@@ -1053,10 +1053,10 @@
         </section>
 
         <section class="panel names-panel">
-          <div class="names-head"><strong>全体参与人员</strong><span id="namesCount">0 位</span></div>
+          <div class="names-head"><strong id="namesHeading">全体参与人员</strong><span id="namesCount">0 位</span></div>
           <div class="name-cloud" id="nameCloud"><div class="empty-note">暂无候选人员</div></div>
           <form class="add-person-form" id="addPersonForm" autocomplete="off">
-            <label class="sr-only" for="newPersonName">新增人员姓名</label>
+            <label class="sr-only" id="addPersonLabel" for="newPersonName">新增人员姓名</label>
             <input class="add-person-input" id="newPersonName" type="text" maxlength="20" placeholder="输入姓名，按 Enter 添加" aria-label="输入姓名，按 Enter 添加">
             <button class="add-person-btn" id="addPersonBtn" type="submit">＋ 添加</button>
           </form>
@@ -1080,7 +1080,7 @@
   <div class="toast" id="toast" role="status"></div>
   <div class="winner-reveal" id="winnerReveal" role="dialog" aria-modal="true" aria-labelledby="winnerRevealName" hidden>
     <div class="winner-reveal-card">
-      <div class="winner-reveal-kicker">本轮幸运得主</div>
+      <div class="winner-reveal-kicker" id="winnerRevealKicker">本轮幸运得主</div>
       <h2 class="winner-reveal-name" id="winnerRevealName" tabindex="-1" aria-live="assertive" aria-atomic="true"></h2>
       <p class="winner-reveal-meta" id="winnerRevealMeta">恭喜获得本轮幸运</p>
       <button class="winner-reveal-action" id="closeWinnerRevealBtn" type="button">关闭并继续</button>
@@ -1157,13 +1157,84 @@
     const wheelCanvas = getElement("wheelCanvas");
     const wheelContext = wheelCanvas.getContext("2d");
 
+    const DRAW_MODE_COPY = {
+      people: {
+        wheelAriaLabel: "抽奖人员转盘",
+        removeAfterDraw: "抽中后移出本轮名单（避免重复中奖）",
+        poolLabel: "剩余可抽人数",
+        itemUnit: "人",
+        totalLabel: "本次参与总人数",
+        listHeading: "全体参与人员",
+        listCountUnit: "位",
+        emptyList: "名单为空，使用下方输入框添加人员",
+        emptyCandidates: "暂无候选人员",
+        addLabel: "新增人员姓名",
+        addPlaceholder: "输入姓名，按 Enter 添加",
+        emptyInputMessage: "请先输入姓名",
+        emptyPoolError: "候选名单不能为空",
+        duplicateMessage: name => `“${name}”已经在名单中`,
+        completedMessage: "本轮人员已全部抽完，请重置后再抽",
+        noCandidateMessage: "本轮没有候选人员，请导入名单或重置",
+        resetMessage: "本轮已重置，所有人员均可重新参与",
+        removeEnabledMessage: "已开启：中奖后自动移出本轮名单",
+        removeDisabledMessage: "已关闭：中奖者仍可再次参与",
+        importCount: count => `抽奖数据导入成功，共 ${count} 位人员`,
+        revealKicker: "本轮幸运得主",
+        revealMessage: count => `恭喜成为本轮第 ${count} 位中奖者`
+      },
+      prizes: {
+        wheelAriaLabel: "抽奖奖品转盘",
+        removeAfterDraw: "抽中后移出本轮奖品（避免重复中奖）",
+        poolLabel: "剩余可抽奖品",
+        itemUnit: "件",
+        totalLabel: "本次抽奖总件数",
+        listHeading: "全体奖品清单",
+        listCountUnit: "件",
+        emptyList: "奖品为空，使用下方输入框添加奖品",
+        emptyCandidates: "暂无候选奖品",
+        addLabel: "新增奖品名称",
+        addPlaceholder: "输入奖品，按 Enter 添加",
+        emptyInputMessage: "请先输入奖品",
+        emptyPoolError: "候选奖品不能为空",
+        duplicateMessage: name => `“${name}”已经在奖品中`,
+        completedMessage: "本轮奖品已全部抽完，请重置后再抽",
+        noCandidateMessage: "本轮没有候选奖品，请导入配置或重置",
+        resetMessage: "本轮已重置，所有奖品均可重新抽取",
+        removeEnabledMessage: "已开启：中奖后自动移出本轮奖品",
+        removeDisabledMessage: "已关闭：该奖品仍可再次抽中",
+        importCount: count => `抽奖数据导入成功，共 ${count} 件奖品`,
+        revealKicker: "本轮幸运奖品",
+        revealMessage: count => `恭喜抽中本轮第 ${count} 件奖品啦`
+      }
+    };
+
+    function getModeCopy() {
+      return config?.type === "prizes" ? DRAW_MODE_COPY.prizes : DRAW_MODE_COPY.people;
+    }
+
+    function applyModeCopy() {
+      const copy = getModeCopy();
+      wheelCanvas.setAttribute("aria-label", copy.wheelAriaLabel);
+      getElement("removeAfterDrawLabel").textContent = copy.removeAfterDraw;
+      getElement("poolLabel").textContent = copy.poolLabel;
+      getElement("totalLabel").textContent = copy.totalLabel;
+      getElement("namesHeading").textContent = copy.listHeading;
+      getElement("addPersonLabel").textContent = copy.addLabel;
+      const addInput = getElement("newPersonName");
+      addInput.placeholder = copy.addPlaceholder;
+      addInput.setAttribute("aria-label", copy.addPlaceholder);
+      getElement("winnerRevealKicker").textContent = copy.revealKicker;
+      const emptyNote = getElement("nameCloud").querySelector(".empty-note");
+      if (emptyNote) emptyNote.textContent = copy.emptyCandidates;
+    }
+
     // Randomness and participant state
     function modulo(value, base) {
       return ((value % base) + base) % base;
     }
 
     function randomIndex(length) {
-      if (length <= 0) throw new Error("候选名单不能为空");
+      if (length <= 0) throw new Error(getModeCopy().emptyPoolError);
       const cryptoApi = window.crypto;
       if (cryptoApi && typeof cryptoApi.getRandomValues === "function" && length <= 0x100000000) {
         try {
@@ -1274,22 +1345,31 @@
       return `custom-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     }
 
-    function validatePeople(data) {
+    function validateLotteryType(data) {
+      const type = data?.type ?? "people";
+      if (type !== "people" && type !== "prizes") {
+        throw new Error("配置 type 必须是 people 或 prizes");
+      }
+      return type;
+    }
+
+    function validatePeople(data, type) {
+      const itemLabel = type === "prizes" ? "奖品" : "人员";
       if (!data || !Array.isArray(data.people)) {
-        throw new Error("合并配置需要包含 people 数组");
+        throw new Error(`${itemLabel}配置需要包含 people 数组`);
       }
       const ids = new Set();
       const cleaned = data.people.map((person, index) => {
         const name = String(person?.name || "").trim();
         if (!person || person.id === undefined || person.id === null || !name) {
-          throw new Error(`第 ${index + 1} 条人员信息缺少 id 或 name`);
+          throw new Error(`第 ${index + 1} 条${itemLabel}信息缺少 id 或 name`);
         }
         const id = String(person.id).trim();
         if (!id) {
-          throw new Error(`第 ${index + 1} 条人员信息的 id 不能为空`);
+          throw new Error(`第 ${index + 1} 条${itemLabel}信息的 id 不能为空`);
         }
         if (ids.has(id)) {
-          throw new Error(`人员 id 重复：${id}`);
+          throw new Error(`${itemLabel} id 重复：${id}`);
         }
         ids.add(id);
         return { id, name };
@@ -1297,7 +1377,7 @@
       return cleaned;
     }
 
-    function validateConfig(data) {
+    function validateConfig(data, type) {
       if (!data || !data.spin || typeof data.spin !== "object") {
         throw new Error("合并配置缺少 spin 抽奖参数");
       }
@@ -1321,6 +1401,7 @@
       }
       return {
         version: 1,
+        type,
         spin: {
           minimumSpinDurationSeconds: minimumDuration,
           maximumSpinDurationSeconds: maximumDuration,
@@ -1330,13 +1411,15 @@
     }
 
     function applyLotteryData(data) {
-      const importedPeople = validatePeople(data);
-      const importedConfig = validateConfig(data);
+      const type = validateLotteryType(data);
+      const importedPeople = validatePeople(data, type);
+      const importedConfig = validateConfig(data, type);
 
       closeWinnerReveal();
       // 名单增删只影响当前页面；重新导入时始终以所选 JSON 为准。
       people = importedPeople;
       config = importedConfig;
+      applyModeCopy();
       isConfigured = true;
       removeAfterDraw = config.spin.removeWinnerAfterDraw;
       getElement("removeAfterDraw").checked = removeAfterDraw;
@@ -1456,12 +1539,13 @@
     function renderNames() {
       const nameCloud = getElement("nameCloud");
       const fragment = document.createDocumentFragment();
-      getElement("namesCount").textContent = `${people.length} 位`;
+      const copy = getModeCopy();
+      getElement("namesCount").textContent = `${people.length} ${copy.listCountUnit}`;
 
       if (!people.length) {
         const emptyNote = document.createElement("div");
         emptyNote.className = "empty-note";
-        emptyNote.textContent = "名单为空，使用下方输入框添加人员";
+        emptyNote.textContent = copy.emptyList;
         fragment.append(emptyNote);
         nameCloud.replaceChildren(fragment);
         return;
@@ -1494,14 +1578,15 @@
 
     function addPerson(name) {
       if (!isConfigured || isInteractionLocked()) return false;
+      const copy = getModeCopy();
       const cleanedName = String(name || "").trim();
       if (!cleanedName) {
-        showToast("请先输入姓名");
+        showToast(copy.emptyInputMessage);
         return false;
       }
       const normalizedName = cleanedName.toLocaleLowerCase();
-      if (people.some(person => person.name.toLocaleLowerCase() === normalizedName)) {
-        showToast(`“${cleanedName}”已经在名单中`);
+      if (config.type !== "prizes" && people.some(person => person.name.toLocaleLowerCase() === normalizedName)) {
+        showToast(copy.duplicateMessage(cleanedName));
         return false;
       }
       const person = { id: makePersonId(), name: cleanedName };
@@ -1582,9 +1667,10 @@
 
     function renderApplication() {
       const pool = getCurrentPool();
-      getElement("poolCount").textContent = `${pool.length} 人`;
-      getElement("drawnCount").textContent = `已抽 ${drawnIds.size} 人`;
-      getElement("totalCount").textContent = `${people.length} 人`;
+      const itemUnit = getModeCopy().itemUnit;
+      getElement("poolCount").textContent = `${pool.length} ${itemUnit}`;
+      getElement("drawnCount").textContent = `已抽 ${drawnIds.size} ${itemUnit}`;
+      getElement("totalCount").textContent = `${people.length} ${itemUnit}`;
       renderNames();
       renderHistory();
       syncControlStates(pool.length);
@@ -1709,7 +1795,7 @@
       winnerRevealReturnFocus = document.activeElement;
       const revealName = getElement("winnerRevealName");
       revealName.textContent = person.name;
-      getElement("winnerRevealMeta").textContent = `恭喜成为本轮第 ${history.length} 位中奖者`;
+      getElement("winnerRevealMeta").textContent = getModeCopy().revealMessage(history.length);
       getElement("winnerReveal").hidden = false;
       document.body.classList.add("has-winner-reveal");
       playCelebrationSound();
@@ -1822,7 +1908,7 @@
       if (!isConfigured || !config || isInteractionLocked()) return;
       const pool = getCurrentPool();
       if (!pool.length) {
-        showToast("本轮人员已全部抽完，请重置后再抽");
+        showToast(getModeCopy().completedMessage);
         return;
       }
 
@@ -1870,7 +1956,7 @@
 
       if (!pool.length) {
         renderApplication();
-        showToast("本轮没有候选人员，请导入名单或重置");
+        showToast(getModeCopy().noCandidateMessage);
         return;
       }
 
@@ -1903,7 +1989,7 @@
       getElement("winnerName").textContent = "等待幸运降临";
       getElement("winnerName").classList.add("winner-placeholder");
       renderApplication();
-      showToast("本轮已重置，所有人员均可重新参与");
+      showToast(getModeCopy().resetMessage);
     }
 
 
@@ -2031,7 +2117,8 @@
         }
         removeAfterDraw = event.target.checked;
         renderApplication();
-        showToast(removeAfterDraw ? "已开启：中奖后自动移出本轮名单" : "已关闭：中奖者仍可再次参与");
+        const copy = getModeCopy();
+        showToast(removeAfterDraw ? copy.removeEnabledMessage : copy.removeDisabledMessage);
       });
       getElement("resetRoundBtn").addEventListener("click", resetCurrentRound);
       getElement("addPersonForm").addEventListener("submit", event => {
@@ -2053,7 +2140,7 @@
         syncControlStates();
         try {
           applyLotteryData(await readJsonFile(file));
-          showToast(`抽奖数据导入成功，共 ${people.length} 位人员`);
+          showToast(getModeCopy().importCount(people.length));
         } catch (error) {
           showToast(`抽奖数据导入失败：${error.message}`);
         } finally {
