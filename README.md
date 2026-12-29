@@ -24,8 +24,8 @@
     {
       "version": 1,
       "people": [
-        { "id": "1", "name": "示例姓名" },
-        { "id": "2", "name": "另一位示例人员" }
+        { "id": "1", "name": "示例姓名", "weight": 1 },
+        { "id": "2", "name": "另一位示例人员", "weight": 1 }
       ],
       "spin": {
         "minimumSpinDurationSeconds": 12,
@@ -36,10 +36,12 @@
 
 | 字段 | 说明 |
 | --- | --- |
-| people | 参与名单数组。每人必须有唯一、非空的 id 和非空的 name。 |
+| people | 参与名单数组。每项必须有唯一、非空的 id 和非空的 name；可选的 `weight` 是大于 0 的数字，表示相对中奖权重。未填写时按 1 计算。 |
 | minimumSpinDurationSeconds | 本次转动时长的下限，范围为 3–60 秒。 |
 | maximumSpinDurationSeconds | 本次转动时长的上限；需大于或等于下限，且不超过 60 秒。应用会在区间内随机选择时长。 |
 | removeWinnerAfterDraw | 布尔值。为 true 时，中奖者不再参加本轮后续抽奖；为 false 时仍可再次中奖。 |
+
+转盘扇区和抽中概率按当前候选项的 `weight` 比例计算。例如两个条目的权重分别为 1 和 5，初始中奖概率分别为约 16.7% 和 83.3%。启用“中奖后移出名单”后，后续概率会按剩余条目的权重重新计算；重置本轮会恢复初始概率。
 
 仓库中的 lottery.json 是脱敏演示配置。本机实际配置保存在 lottery.local.json；修改人员或参数后重新导入即可，该文件不会提交到仓库。
 

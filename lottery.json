@@ -3,123 +3,153 @@
   "people": [
     {
       "id": "demo-001",
-      "name": "演示参与者 01"
+      "name": "演示参与者 01",
+      "weight": 1
     },
     {
       "id": "demo-002",
-      "name": "演示参与者 02"
+      "name": "演示参与者 02",
+      "weight": 1
     },
     {
       "id": "demo-003",
-      "name": "演示参与者 03"
+      "name": "演示参与者 03",
+      "weight": 1
     },
     {
       "id": "demo-004",
-      "name": "演示参与者 04"
+      "name": "演示参与者 04",
+      "weight": 1
     },
     {
       "id": "demo-005",
-      "name": "演示参与者 05"
+      "name": "演示参与者 05",
+      "weight": 1
     },
     {
       "id": "demo-006",
-      "name": "演示参与者 06"
+      "name": "演示参与者 06",
+      "weight": 1
     },
     {
       "id": "demo-007",
-      "name": "演示参与者 07"
+      "name": "演示参与者 07",
+      "weight": 1
     },
     {
       "id": "demo-008",
-      "name": "演示参与者 08"
+      "name": "演示参与者 08",
+      "weight": 1
     },
     {
       "id": "demo-009",
-      "name": "演示参与者 09"
+      "name": "演示参与者 09",
+      "weight": 1
     },
     {
       "id": "demo-010",
-      "name": "演示参与者 10"
+      "name": "演示参与者 10",
+      "weight": 1
     },
     {
       "id": "demo-011",
-      "name": "演示参与者 11"
+      "name": "演示参与者 11",
+      "weight": 1
     },
     {
       "id": "demo-012",
-      "name": "演示参与者 12"
+      "name": "演示参与者 12",
+      "weight": 1
     },
     {
       "id": "demo-013",
-      "name": "演示参与者 13"
+      "name": "演示参与者 13",
+      "weight": 1
     },
     {
       "id": "demo-014",
-      "name": "演示参与者 14"
+      "name": "演示参与者 14",
+      "weight": 1
     },
     {
       "id": "demo-015",
-      "name": "演示参与者 15"
+      "name": "演示参与者 15",
+      "weight": 1
     },
     {
       "id": "demo-016",
-      "name": "演示参与者 16"
+      "name": "演示参与者 16",
+      "weight": 1
     },
     {
       "id": "demo-017",
-      "name": "演示参与者 17"
+      "name": "演示参与者 17",
+      "weight": 1
     },
     {
       "id": "demo-018",
-      "name": "演示参与者 18"
+      "name": "演示参与者 18",
+      "weight": 1
     },
     {
       "id": "demo-019",
-      "name": "演示参与者 19"
+      "name": "演示参与者 19",
+      "weight": 1
     },
     {
       "id": "demo-020",
-      "name": "演示参与者 20"
+      "name": "演示参与者 20",
+      "weight": 1
     },
     {
       "id": "demo-021",
-      "name": "演示参与者 21"
+      "name": "演示参与者 21",
+      "weight": 1
     },
     {
       "id": "demo-022",
-      "name": "演示参与者 22"
+      "name": "演示参与者 22",
+      "weight": 1
     },
     {
       "id": "demo-023",
-      "name": "演示参与者 23"
+      "name": "演示参与者 23",
+      "weight": 1
     },
     {
       "id": "demo-024",
-      "name": "演示参与者 24"
+      "name": "演示参与者 24",
+      "weight": 1
     },
     {
       "id": "demo-025",
-      "name": "演示参与者 25"
+      "name": "演示参与者 25",
+      "weight": 1
     },
     {
       "id": "demo-026",
-      "name": "演示参与者 26"
+      "name": "演示参与者 26",
+      "weight": 1
     },
     {
       "id": "demo-027",
-      "name": "演示参与者 27"
+      "name": "演示参与者 27",
+      "weight": 1
     },
     {
       "id": "demo-028",
-      "name": "演示参与者 28"
+      "name": "演示参与者 28",
+      "weight": 1
     },
     {
       "id": "demo-029",
-      "name": "演示参与者 29"
+      "name": "演示参与者 29",
+      "weight": 1
     },
     {
       "id": "demo-030",
-      "name": "演示参与者 30"
+      "name": "演示参与者 30",
+      "weight": 1
     }
   ],
   "spin": {
