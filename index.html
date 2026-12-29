@@ -1194,30 +1194,12 @@
       return wheelPoolSnapshot.length ? wheelPoolSnapshot : getCurrentPool();
     }
 
-    function getPersonWeight(person) {
-      const weight = Number(person?.weight);
-      return Number.isFinite(weight) && weight > 0 ? weight : 1;
-    }
-
-    function getPoolWeight(pool) {
-      return pool.reduce((total, person) => total + getPersonWeight(person), 0);
-    }
-
     function pointerIndex(pool, rotation = currentRotation) {
       if (!pool.length) return -1;
-      const totalWeight = getPoolWeight(pool);
-      const firstSegment = 360 * getPersonWeight(pool[0]) / totalWeight;
-      const startBase = -90 - firstSegment / 2;
+      const segment = 360 / pool.length;
       const normalizedRotation = modulo(rotation, 360);
-      const pointerAngle = modulo(-normalizedRotation - startBase, 360);
-      let segmentStart = 0;
-
-      for (let index = 0; index < pool.length; index += 1) {
-        const segment = 360 * getPersonWeight(pool[index]) / totalWeight;
-        if (pointerAngle < segmentStart + segment || index === pool.length - 1) return index;
-        segmentStart += segment;
-      }
-      return pool.length - 1;
+      const pointerPosition = modulo(90 - normalizedRotation + segment / 2, 360);
+      return Math.floor(pointerPosition / segment) % pool.length;
     }
 
     function updateWheelCenter(pool = getWheelPool()) {
@@ -1310,15 +1292,8 @@
           throw new Error(`人员 id 重复：${id}`);
         }
         ids.add(id);
-        const weight = person.weight === undefined ? 1 : Number(person.weight);
-        if (!Number.isFinite(weight) || weight <= 0) {
-          throw new Error(`第 ${index + 1} 条人员信息的 weight 必须是大于 0 的数字`);
-        }
-        return { id, name, weight };
+        return { id, name };
       });
-      if (!Number.isFinite(getPoolWeight(cleaned))) {
-        throw new Error("人员 weight 总和必须是有限数值");
-      }
       return cleaned;
     }
 
@@ -1395,12 +1370,8 @@
 
       const wheelRadius = size * .485;
       const labelRadius = wheelRadius * .88;
-      const totalWeight = getPoolWeight(people);
-      const smallestSectorAngle = people.reduce((smallest, person) => {
-        const angle = Math.PI * 2 * getPersonWeight(person) / totalWeight;
-        return Math.min(smallest, angle);
-      }, Math.PI * 2);
-      const sectorWidth = 2 * labelRadius * Math.sin(smallestSectorAngle / 2);
+      const sectorAngle = Math.PI * 2 / people.length;
+      const sectorWidth = 2 * labelRadius * Math.sin(sectorAngle / 2);
       const sectorFontLimit = people.length > 1 ? sectorWidth * .72 : WHEEL_LABEL_BASE_FONT_SIZE;
       const radialTextSpace = labelRadius - size * .16 - size * .03;
 
@@ -1442,9 +1413,8 @@
         wheelContext.font = `400 16px ${CANVAS_FONT_FAMILY}`;
         wheelContext.fillText(isConfigured ? "本轮已抽完" : "请先导入配置", center, center);
       } else {
-        const totalWeight = getPoolWeight(pool);
-        const firstSlice = Math.PI * 2 * getPersonWeight(pool[0]) / totalWeight;
-        let nextStart = -Math.PI / 2 - firstSlice / 2;
+        const slice = Math.PI * 2 / pool.length;
+        const startBase = -Math.PI / 2 - slice / 2;
         const separatorColor = themeColor("--color-wheel-separator");
         const textColor = themeColor("--color-text");
         wheelContext.textAlign = "right";
@@ -1453,10 +1423,8 @@
 
         for (let index = 0; index < pool.length; index += 1) {
           const person = pool[index];
-          const start = nextStart;
-          const slice = Math.PI * 2 * getPersonWeight(person) / totalWeight;
+          const start = startBase + index * slice;
           const end = start + slice;
-          nextStart = end;
           wheelContext.beginPath();
           wheelContext.moveTo(center, center);
           wheelContext.arc(center, center, radius, start, end);
@@ -1536,7 +1504,7 @@
         showToast(`“${cleanedName}”已经在名单中`);
         return false;
       }
-      const person = { id: makePersonId(), name: cleanedName, weight: 1 };
+      const person = { id: makePersonId(), name: cleanedName };
       people.push(person);
       wheelPoolSnapshot = getCurrentPool().slice();
       currentRotation = randomWheelPhase();
@@ -1707,21 +1675,14 @@
       source.stop(when + POINTER_TICK_DURATION_SECONDS);
     }
 
-    function countPointerBoundaryCrossings(fromRotation, toRotation, pool) {
-      if (pool.length < 2 || toRotation <= fromRotation) return 0;
+    function countPointerBoundaryCrossings(fromRotation, toRotation, poolSize) {
+      if (poolSize < 2 || toRotation <= fromRotation) return 0;
 
-      const totalWeight = getPoolWeight(pool);
-      const firstSegment = 360 * getPersonWeight(pool[0]) / totalWeight;
-      let boundaryAngle = -90 - firstSegment / 2;
-      let crossings = 0;
-
-      for (const person of pool) {
-        boundaryAngle += 360 * getPersonWeight(person) / totalWeight;
-        const rotationOffset = modulo(-boundaryAngle, 360);
-        crossings += Math.floor((toRotation - rotationOffset) / 360)
-          - Math.floor((fromRotation - rotationOffset) / 360);
-      }
-      return crossings;
+      const segmentAngle = 360 / poolSize;
+      const boundaryOffset = 90 + segmentAngle / 2;
+      const previousBoundary = Math.floor((boundaryOffset - fromRotation) / segmentAngle);
+      const currentBoundary = Math.floor((boundaryOffset - toRotation) / segmentAngle);
+      return Math.abs(currentBoundary - previousBoundary);
     }
 
     function playPointerTicks(crossingCount, frameGapMs) {
@@ -1840,7 +1801,7 @@
       const crossingCount = countPointerBoundaryCrossings(
         spinState.lastTickRotation,
         currentRotation,
-        spinState.pool
+        spinState.pool.length
       );
       playPointerTicks(crossingCount, frameGapMs);
       spinState.lastTickRotation = currentRotation;

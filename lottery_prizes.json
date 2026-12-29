@@ -3,183 +3,147 @@
   "people": [
     {
       "id": "third-pencil-10",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "second-minecraft-bow-04",
-      "name": "二等奖 - 我的世界弓箭",
-      "weight": 1
+      "name": "二等奖 - 我的世界弓箭"
     },
     {
       "id": "third-pencil-01",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "first-airplane-03",
-      "name": "一等奖 - 飞机",
-      "weight": 1
+      "name": "一等奖 - 飞机"
     },
     {
       "id": "third-pencil-07",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "second-gun-01",
-      "name": "二等奖 - 枪",
-      "weight": 1
+      "name": "二等奖 - 枪"
     },
     {
       "id": "third-pencil-03",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "sixth-hot-wheels-01",
-      "name": "六等奖 - 风火轮小车",
-      "weight": 1
+      "name": "六等奖 - 风火轮小车"
     },
     {
       "id": "third-pencil-09",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "first-airplane-05",
-      "name": "一等奖 - 飞机",
-      "weight": 1
+      "name": "一等奖 - 飞机"
     },
     {
       "id": "third-pencil-05",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "sixth-hot-wheels-04",
-      "name": "六等奖 - 风火轮小车",
-      "weight": 1
+      "name": "六等奖 - 风火轮小车"
     },
     {
       "id": "second-minecraft-bow-05",
-      "name": "二等奖 - 我的世界弓箭",
-      "weight": 1
+      "name": "二等奖 - 我的世界弓箭"
     },
     {
       "id": "third-pencil-02",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "second-gun-02",
-      "name": "二等奖 - 枪",
-      "weight": 1
+      "name": "二等奖 - 枪"
     },
     {
       "id": "dragon-lego-01",
-      "name": "龙等奖 - 乐高积木",
-      "weight": 1
+      "name": "龙等奖 - 乐高积木"
     },
     {
       "id": "sixth-hot-wheels-05",
-      "name": "六等奖 - 风火轮小车",
-      "weight": 1
+      "name": "六等奖 - 风火轮小车"
     },
     {
       "id": "first-airplane-02",
-      "name": "一等奖 - 飞机",
-      "weight": 1
+      "name": "一等奖 - 飞机"
     },
     {
       "id": "second-minecraft-bow-01",
-      "name": "二等奖 - 我的世界弓箭",
-      "weight": 1
+      "name": "二等奖 - 我的世界弓箭"
     },
     {
       "id": "third-pencil-04",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "second-gun-03",
-      "name": "二等奖 - 枪",
-      "weight": 1
+      "name": "二等奖 - 枪"
     },
     {
       "id": "first-airplane-04",
-      "name": "一等奖 - 飞机",
-      "weight": 1
+      "name": "一等奖 - 飞机"
     },
     {
       "id": "second-gun-04",
-      "name": "二等奖 - 枪",
-      "weight": 1
+      "name": "二等奖 - 枪"
     },
     {
       "id": "third-lollipop-01",
-      "name": "三等奖 - 发光棒棒糖",
-      "weight": 5
+      "name": "三等奖 - 发光棒棒糖"
     },
     {
       "id": "sixth-hot-wheels-03",
-      "name": "六等奖 - 风火轮小车",
-      "weight": 1
+      "name": "六等奖 - 风火轮小车"
     },
     {
       "id": "dragon-lego-03",
-      "name": "龙等奖 - 乐高积木",
-      "weight": 1
+      "name": "龙等奖 - 乐高积木"
     },
     {
       "id": "second-minecraft-bow-03",
-      "name": "二等奖 - 我的世界弓箭",
-      "weight": 1
+      "name": "二等奖 - 我的世界弓箭"
     },
     {
       "id": "third-pencil-06",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     },
     {
       "id": "sixth-hot-wheels-02",
-      "name": "六等奖 - 风火轮小车",
-      "weight": 1
+      "name": "六等奖 - 风火轮小车"
     },
     {
       "id": "second-gun-05",
-      "name": "二等奖 - 枪",
-      "weight": 1
+      "name": "二等奖 - 枪"
     },
     {
       "id": "special-snacks-01",
-      "name": "特等奖 - 小零食（若干份礼包）",
-      "weight": 57
+      "name": "特等奖 - 小零食（若干份礼包）"
     },
     {
       "id": "dragon-lego-02",
-      "name": "龙等奖 - 乐高积木",
-      "weight": 1
+      "name": "龙等奖 - 乐高积木"
     },
     {
       "id": "third-lollipop-02",
-      "name": "三等奖 - 发光棒棒糖",
-      "weight": 5
+      "name": "三等奖 - 发光棒棒糖"
     },
     {
       "id": "first-airplane-01",
-      "name": "一等奖 - 飞机",
-      "weight": 1
+      "name": "一等奖 - 飞机"
     },
     {
       "id": "second-minecraft-bow-02",
-      "name": "二等奖 - 我的世界弓箭",
-      "weight": 1
+      "name": "二等奖 - 我的世界弓箭"
     },
     {
       "id": "third-pencil-08",
-      "name": "三等奖 - 超大号铅笔",
-      "weight": 1
+      "name": "三等奖 - 超大号铅笔"
     }
   ],
   "spin": {
